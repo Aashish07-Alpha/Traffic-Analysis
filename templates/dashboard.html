@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TraffiSense | AI Traffic Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="sidebar">
+
+
+        <!-- LOGO -->
+
+        <div class="logo-section">
+
+            <div class="logo-icon">
+                TS
+            </div>
+
+            <div>
+                <h2>TraffiSense</h2>
+                <span>AI Traffic Control</span>
+            </div>
+
+        </div>
+
+
+
+        <!-- NAVIGATION -->
+
+        <nav class="navigation">
+
+
+            <!-- DASHBOARD -->
+
+            <a href="#dashboardSection"
+               class="nav-item active">
+
+                <span class="nav-icon">▣</span>
+
+                <span>Dashboard</span>
+
+            </a>
+
+
+
+            <!-- VIDEO ANALYSIS -->
+
+            <a href="#videoSection"
+               class="nav-item">
+
+                <span class="nav-icon">▶</span>
+
+                <span>Video Analysis</span>
+
+            </a>
+
+
+
+            <!-- TRAFFIC ANALYTICS -->
+
+            <a href="#analyticsSection"
+               class="nav-item">
+
+                <span class="nav-icon">▥</span>
+
+                <span>Traffic Analytics</span>
+
+            </a>
+
+
+
+            <!-- EMERGENCY MONITORING -->
+
+            <a href="#emergencySection"
+               class="nav-item">
+
+                <span class="nav-icon">!</span>
+
+                <span>Emergency Monitoring</span>
+
+            </a>
+
+
+
+            <!-- SETTINGS -->
+
+            <a href="#settingsSection"
+               class="nav-item">
+
+                <span class="nav-icon">⚙</span>
+
+                <span>Settings</span>
+
+            </a>
+
+
+        </nav>
+
+
+
+        <!-- SIDEBAR BOTTOM STATUS -->
+
+        <div class="sidebar-bottom">
+
+            <div class="system-mini-status">
+
+                <span class="status-dot"></span>
+
+                <div>
+
+                    <strong>System Online</strong>
+
+                    <small>TraffiSense AI</small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="main-content"
+          id="dashboardSection">
+
+
+
+        <!-- =================================================
+             HEADER
+             ================================================= -->
+
+        <header class="top-header">
+
+
+            <div>
+
+                <h1>
+                    AI-Based Adaptive Traffic Management
+                </h1>
+
+                <p>
+                    Intelligent traffic monitoring and emergency detection
+                </p>
+
+            </div>
+
+
+
+            <div class="header-status">
+
+                <span class="online-dot"></span>
+
+                <div>
+
+                    <strong>System Online</strong>
+
+                    <small>All active modules</small>
+
+                </div>
+
+            </div>
+
+
+        </header>
+
+
+
+        <!-- =================================================
+             VIDEO ANALYSIS SECTION
+             ================================================= -->
+
+        <section class="video-section"
+                 id="videoSection">
+
+
+            <div class="section-heading">
+
+
+                <div>
+
+                    <h2>
+                        Traffic Monitoring
+                    </h2>
+
+                    <p>
+                        AI processed traffic video
+                    </p>
+
+                </div>
+
+
+
+                <div class="live-label">
+
+                    <span></span>
+
+                    PROCESSING
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- VIDEO -->
+
+            <div class="video-container">
+
+                <video
+                    id="trafficVideo"
+                    controls
+                    preload="metadata">
+
+                    <source
+                        src="{{ url_for('video') }}"
+                        type="video/mp4">
+
+                    Your browser does not support video playback.
+
+                </video>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             METRIC CARDS
+             ================================================= -->
+
+        <section class="metrics-grid">
+
+
+            <!-- VEHICLES DETECTED -->
+
+            <div class="metric-card">
+
+
+                <div class="metric-icon vehicle-icon">
+                    🚗
+                </div>
+
+
+                <div class="metric-info">
+
+
+                    <span class="metric-title">
+                        Vehicles Detected
+                    </span>
+
+
+                    <h3 id="vehiclesDetected">
+                        --
+                    </h3>
+
+
+                    <span class="metric-subtitle">
+                        AI detection
+                    </span>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- TRACKED VEHICLES -->
+
+            <div class="metric-card">
+
+
+                <div class="metric-icon tracking-icon">
+                    ◎
+                </div>
+
+
+                <div class="metric-info">
+
+
+                    <span class="metric-title">
+                        Tracked Vehicles
+                    </span>
+
+
+                    <h3 id="trackedVehicles">
+                        --
+                    </h3>
+
+
+                    <span class="metric-subtitle">
+                        DeepSORT tracking
+                    </span>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- EMERGENCY -->
+
+            <div class="metric-card emergency-card">
+
+
+                <div class="metric-icon emergency-icon">
+                    !
+                </div>
+
+
+                <div class="metric-info">
+
+
+                    <span class="metric-title">
+                        Emergency Status
+                    </span>
+
+
+                    <h3 id="emergencyStatus">
+                        Monitoring
+                    </h3>
+
+
+                    <span class="metric-subtitle">
+                        Siren detection active
+                    </span>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- AI PROCESSING -->
+
+            <div class="metric-card">
+
+
+                <div class="metric-icon processing-icon">
+                    AI
+                </div>
+
+
+                <div class="metric-info">
+
+
+                    <span class="metric-title">
+                        AI Processing
+                    </span>
+
+
+                    <h3 id="processingStatus">
+                        Active
+                    </h3>
+
+
+                    <span class="metric-subtitle">
+                        YOLO + DeepSORT
+                    </span>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             LOWER DASHBOARD GRID
+             ================================================= -->
+
+        <section class="dashboard-grid">
+
+
+
+            <!-- =================================================
+                 TRAFFIC ANALYSIS BY LANE
+                 ================================================= -->
+
+            <div class="panel lane-panel"
+                 id="analyticsSection">
+
+
+                <div class="panel-header">
+
+
+                    <div>
+
+                        <h2>
+                            Traffic Analysis by Lane
+                        </h2>
+
+                        <p>
+                            Current traffic and signal status
+                        </p>
+
+                    </div>
+
+
+                    <span class="pending-badge">
+                        Density: Pending
+                    </span>
+
+
+                </div>
+
+
+
+                <div class="lane-list">
+
+
+
+                    <!-- ================================
+                         LANE 1
+                         ================================ -->
+
+                    <div class="lane-row">
+
+
+                        <div class="lane-name">
+
+
+                            <div class="lane-number">
+                                01
+                            </div>
+
+
+                            <div>
+
+                                <strong>
+                                    Lane 1
+                                </strong>
+
+                                <span>
+                                    Vehicle count:
+                                    <b id="lane1Count">--</b>
+                                </span>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <div class="lane-density">
+
+
+                            <span class="density-label">
+                                Traffic
+                            </span>
+
+
+                            <div class="density-bar">
+
+                                <div
+                                    class="density-fill"
+                                    style="width: 0%;">
+                                </div>
+
+                            </div>
+
+
+                            <span class="density-value">
+                                Pending
+                            </span>
+
+
+                        </div>
+
+
+
+                        <!-- SIGNAL -->
+
+                        <div class="signal-status">
+
+
+                            <span class="signal-label">
+                                Signal
+                            </span>
+
+
+                            <div class="traffic-light">
+
+                                <span class="light red"></span>
+
+                                <span class="light yellow"></span>
+
+                                <span class="light green active"></span>
+
+                            </div>
+
+
+                            <strong class="signal-text green-text">
+                                GREEN
+                            </strong>
+
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- ================================
+                         LANE 2
+                         ================================ -->
+
+                    <div class="lane-row">
+
+
+                        <div class="lane-name">
+
+
+                            <div class="lane-number">
+                                02
+                            </div>
+
+
+                            <div>
+
+                                <strong>
+                                    Lane 2
+                                </strong>
+
+                                <span>
+                                    Vehicle count:
+                                    <b id="lane2Count">--</b>
+                                </span>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <div class="lane-density">
+
+
+                            <span class="density-label">
+                                Traffic
+                            </span>
+
+
+                            <div class="density-bar">
+
+                                <div
+                                    class="density-fill"
+                                    style="width: 0%;">
+                                </div>
+
+                            </div>
+
+
+                            <span class="density-value">
+                                Pending
+                            </span>
+
+
+                        </div>
+
+
+
+                        <!-- SIGNAL -->
+
+                        <div class="signal-status">
+
+
+                            <span class="signal-label">
+                                Signal
+                            </span>
+
+
+                            <div class="traffic-light">
+
+                                <span class="light red active"></span>
+
+                                <span class="light yellow"></span>
+
+                                <span class="light green"></span>
+
+                            </div>
+
+
+                            <strong class="signal-text red-text">
+                                RED
+                            </strong>
+
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- ================================
+                         LANE 3
+                         ================================ -->
+
+                    <div class="lane-row">
+
+
+                        <div class="lane-name">
+
+
+                            <div class="lane-number">
+                                03
+                            </div>
+
+
+                            <div>
+
+                                <strong>
+                                    Lane 3
+                                </strong>
+
+                                <span>
+                                    Vehicle count:
+                                    <b id="lane3Count">--</b>
+                                </span>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <div class="lane-density">
+
+
+                            <span class="density-label">
+                                Traffic
+                            </span>
+
+
+                            <div class="density-bar">
+
+                                <div
+                                    class="density-fill"
+                                    style="width: 0%;">
+                                </div>
+
+                            </div>
+
+
+                            <span class="density-value">
+                                Pending
+                            </span>
+
+
+                        </div>
+
+
+
+                        <!-- SIGNAL -->
+
+                        <div class="signal-status">
+
+
+                            <span class="signal-label">
+                                Signal
+                            </span>
+
+
+                            <div class="traffic-light">
+
+                                <span class="light red"></span>
+
+                                <span class="light yellow active"></span>
+
+                                <span class="light green"></span>
+
+                            </div>
+
+
+                            <strong class="signal-text yellow-text">
+                                YELLOW
+                            </strong>
+
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- ================================
+                         LANE 4
+                         ================================ -->
+
+                    <div class="lane-row">
+
+
+                        <div class="lane-name">
+
+
+                            <div class="lane-number">
+                                04
+                            </div>
+
+
+                            <div>
+
+                                <strong>
+                                    Lane 4
+                                </strong>
+
+                                <span>
+                                    Vehicle count:
+                                    <b id="lane4Count">--</b>
+                                </span>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <div class="lane-density">
+
+
+                            <span class="density-label">
+                                Traffic
+                            </span>
+
+
+                            <div class="density-bar">
+
+                                <div
+                                    class="density-fill"
+                                    style="width: 0%;">
+                                </div>
+
+                            </div>
+
+
+                            <span class="density-value">
+                                Pending
+                            </span>
+
+
+                        </div>
+
+
+
+                        <!-- SIGNAL -->
+
+                        <div class="signal-status">
+
+
+                            <span class="signal-label">
+                                Signal
+                            </span>
+
+
+                            <div class="traffic-light">
+
+                                <span class="light red active"></span>
+
+                                <span class="light yellow"></span>
+
+                                <span class="light green"></span>
+
+                            </div>
+
+
+                            <strong class="signal-text red-text">
+                                RED
+                            </strong>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- =================================================
+                 EMERGENCY MONITORING
+                 ================================================= -->
+
+            <div class="panel emergency-panel"
+                 id="emergencySection">
+
+
+                <div class="panel-header">
+
+
+                    <div>
+
+                        <h2>
+                            Emergency Monitoring
+                        </h2>
+
+                        <p>
+                            AI-based emergency vehicle detection
+                        </p>
+
+                    </div>
+
+
+                    <span class="emergency-indicator">
+                        ● ACTIVE
+                    </span>
+
+
+                </div>
+
+
+
+                <div class="emergency-main">
+
+
+                    <div class="emergency-circle">
+
+                        <span>
+                            !
+                        </span>
+
+                    </div>
+
+
+                    <h3 id="emergencyPanelStatus">
+                        No Emergency Detected
+                    </h3>
+
+
+                    <p>
+                        The system is continuously monitoring
+                        the traffic video for emergency indicators.
+                    </p>
+
+
+                </div>
+
+
+
+                <div class="emergency-details">
+
+
+                    <div>
+
+                        <span>
+                            Detection Method
+                        </span>
+
+                        <strong>
+                            Siren / Light Bar
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Detection Model
+                        </span>
+
+                        <strong>
+                            YOLO11n
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Tracking
+                        </span>
+
+                        <strong>
+                            DeepSORT
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <div class="priority-box">
+
+
+                    <span>
+                        Emergency Priority
+                    </span>
+
+
+                    <strong>
+                        Pending
+                    </strong>
+
+
+                    <small>
+                        Signal priority logic will be connected later.
+                    </small>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             SYSTEM MODULES / SETTINGS
+             ================================================= -->
+
+        <section class="panel modules-panel"
+                 id="settingsSection">
+
+
+            <div class="panel-header">
+
+
+                <div>
+
+                    <h2>
+                        System Modules
+                    </h2>
+
+                    <p>
+                        Current implementation status
+                    </p>
+
+                </div>
+
+
+            </div>
+
+
+
+            <div class="modules-grid">
+
+
+
+                <!-- YOLO -->
+
+                <div class="module-card working">
+
+
+                    <div class="module-status"></div>
+
+
+                    <div>
+
+                        <strong>
+                            YOLO Detection
+                        </strong>
+
+                        <span>
+                            Working
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- DEEPSORT -->
+
+                <div class="module-card working">
+
+
+                    <div class="module-status"></div>
+
+
+                    <div>
+
+                        <strong>
+                            DeepSORT Tracking
+                        </strong>
+
+                        <span>
+                            Working
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- EMERGENCY -->
+
+                <div class="module-card working">
+
+
+                    <div class="module-status"></div>
+
+
+                    <div>
+
+                        <strong>
+                            Emergency Detection
+                        </strong>
+
+                        <span>
+                            Working
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- LANE DENSITY -->
+
+                <div class="module-card pending">
+
+
+                    <div class="module-status"></div>
+
+
+                    <div>
+
+                        <strong>
+                            Lane Density
+                        </strong>
+
+                        <span>
+                            Pending
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- ADAPTIVE SIGNAL -->
+
+                <div class="module-card pending">
+
+
+                    <div class="module-status"></div>
+
+
+                    <div>
+
+                        <strong>
+                            Adaptive Signal
+                        </strong>
+
+                        <span>
+                            Pending
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- EMERGENCY PRIORITY -->
+
+                <div class="module-card pending">
+
+
+                    <div class="module-status"></div>
+
+
+                    <div>
+
+                        <strong>
+                            Emergency Priority
+                        </strong>
+
+                        <span>
+                            Pending
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             FOOTER
+             ================================================= -->
+
+        <footer>
+
+
+            <span>
+                TraffiSense — AI-Based Adaptive Traffic Management System
+            </span>
+
+
+        </footer>
+
+
+    </main>
+
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+         ===================================================== -->
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+
+</body>
+
+</html>

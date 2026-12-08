@@ -1,0 +1,8 @@
+{
+    "vehicles_detected": 3665,
+    "tracked_vehicles": 4,
+    "emergency_detected": true,
+    "emergency_vehicles": 47,
+    "siren_detections": 237,
+    "processed_frames": 585
+}

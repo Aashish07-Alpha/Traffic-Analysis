@@ -1,0 +1,8 @@
+path: C:/Users/shrad/Documents/TraffiSense/datasets/Siren_Combined
+
+train: images/train
+val: images/valid
+test: images/test
+
+nc: 1
+names: ['siren']
