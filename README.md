@@ -6,6 +6,37 @@ AI-based adaptive traffic management system. The project detects and tracks vehi
 
 ---
 
+## 0. Four-lane adaptive signal system (current main flow)
+
+Upload a four-lane video in the dashboard. The app detects and tracks vehicles per lane, detects ambulances, and replays a signal plan next to the annotated video: ambulance lane first, then the busiest lane, with a suggested green time per lane (8 s + 1.5 s x vehicles, capped at 40 s; ambulance green 12-45 s).
+
+```
+.\.venv\Scripts\python.exe app.py      # then open http://127.0.0.1:5000
+```
+
+| File | Purpose |
+|------|---------|
+| `app.py` | Flask server: `/api/upload`, `/api/jobs/<id>`, `/api/jobs/<id>/timeline`, `/jobs/<id>/video` |
+| `lane_pipeline.py` | Vehicle model + ByteTrack, ambulance model, lane assignment, annotated H.264 video, `timeline.json` |
+| `signal_logic.py` | Priority and timing controller (ambulance pre-emption, fair rotation, anti-starvation) |
+| `prepare_datasets.py` | Converts the two Roboflow OBB datasets to YOLO boxes (ambulance set gets 2,200 junction images as negatives) |
+| `train_models.py` | `python train_models.py ambulance` / `vehicles` (YOLO11n, GPU, batch 8) |
+
+Lane layouts: **2x2 grid** (Lane 1 top-left, 2 top-right, 3 bottom-left, 4 bottom-right) or **single junction** (1 North, 2 East, 3 South, 4 West).
+
+Models are saved in `runs/four_lane/{ambulance,intersection_vehicles}/weights/best.pt`.
+
+| Model | Precision | Recall | mAP50 | mAP50-95 |
+|-------|-----------|--------|-------|----------|
+| Ambulance (stage 3: 5,500 background images added, best epoch 5) | 0.81 | 0.82 | 0.79 | 0.65 |
+| Intersection vehicles (8 epochs) | 0.74 | 0.66 | 0.69 | 0.43 |
+
+Vehicle classes (identified from samples, the dataset has no names): van, car, motorcycle, pedestrian, truck. Pedestrians are not counted.
+
+Ambulance detection uses confidence 0.70, ignores boxes covering more than 30% of a lane, and needs 4 hits in 5 analysed frames; without these the model flagged ordinary vans, pickups and whole-lane boxes on junction footage. A brief false alarm can still occur on large white/green minibuses. Accuracy on real CCTV junction video is lower than the validation numbers because the ambulance images are mostly close-ups.
+
+---
+
 ## 1. What has been done so far
 
 | # | Module | Status |

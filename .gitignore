@@ -3,3 +3,16 @@ __pycache__/
 .venv/
 venv/
 .env
+
+# Generated / large data
+datasets/
+outputs/
+videos/
+
+# Training runs: keep only the final weights used by the app
+runs/**
+!runs/
+!runs/four_lane/
+!runs/four_lane/*/
+!runs/four_lane/*/weights/
+!runs/four_lane/*/weights/best.pt

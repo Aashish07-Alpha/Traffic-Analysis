@@ -1,130 +1,112 @@
-from flask import Flask, render_template, send_from_directory, jsonify
-import os
 import json
+import os
+import re
+import threading
+import uuid
 
+from flask import Flask, abort, jsonify, render_template, request, send_from_directory
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024 * 1024
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+JOBS_DIR = os.path.join(BASE_DIR, "outputs", "jobs")
+os.makedirs(JOBS_DIR, exist_ok=True)
+
+ALLOWED_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
+JOB_ID_RE = re.compile(r"^[0-9a-f]{32}$")
+
+jobs = {}  # job_id -> {"status", "progress", "error"} for jobs started in this process
+gpu_lock = threading.Lock()
 
 
-# =========================================================
-# PROJECT PATHS
-# =========================================================
-
-BASE_DIR = os.path.dirname(
-    os.path.abspath(__file__)
-)
-
-OUTPUT_FOLDER = os.path.join(
-    BASE_DIR,
-    "outputs"
-)
-
-DATA_FILE = os.path.join(
-    BASE_DIR,
-    "traffic_data.json"
-)
+def job_dir(job_id):
+    if not JOB_ID_RE.match(job_id):
+        abort(404)
+    return os.path.join(JOBS_DIR, job_id)
 
 
-# =========================================================
-# VIDEO FILE
-# =========================================================
+def run_job(job_id, video_path, layout):
+    from lane_pipeline import process_video  # lazy import so the server starts fast
 
-VIDEO_FILE = "traffic_tracking_web.mp4"
+    job = jobs[job_id]
+    with gpu_lock:
+        job["status"] = "processing"
+        try:
+            process_video(
+                video_path,
+                os.path.join(JOBS_DIR, job_id),
+                layout=layout,
+                progress=lambda p: job.update(progress=round(p, 3)),
+            )
+            job["status"] = "done"
+        except Exception as error:  # surfaced to the UI
+            job["status"] = "error"
+            job["error"] = str(error)
 
-
-# =========================================================
-# DASHBOARD
-# =========================================================
 
 @app.route("/")
 def dashboard():
-
-    return render_template(
-        "dashboard.html"
-    )
+    return render_template("dashboard.html")
 
 
-# =========================================================
-# VIDEO
-# =========================================================
+@app.route("/api/upload", methods=["POST"])
+def upload():
+    file = request.files.get("video")
+    layout = request.form.get("layout", "grid")
+    if file is None or not file.filename:
+        return jsonify(error="No video selected."), 400
+    if layout not in ("grid", "cross"):
+        return jsonify(error="Unknown lane layout."), 400
+    ext = os.path.splitext(secure_filename(file.filename))[1].lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        return jsonify(error="Unsupported video type."), 400
 
-@app.route("/video")
-def video():
+    job_id = uuid.uuid4().hex
+    folder = os.path.join(JOBS_DIR, job_id)
+    os.makedirs(folder)
+    video_path = os.path.join(folder, "input" + ext)
+    file.save(video_path)
 
-    return send_from_directory(
-        OUTPUT_FOLDER,
-        VIDEO_FILE,
-        mimetype="video/mp4"
-    )
-
-
-# =========================================================
-# AI STATUS API
-# =========================================================
-
-@app.route("/api/status")
-def status():
-
-    # Default values
-    traffic_data = {
-        "vehicles_detected": 0,
-        "tracked_vehicles": 0,
-        "emergency_detected": False,
-        "emergency_vehicles": 0,
-        "siren_detections": 0,
-        "processed_frames": 0
-    }
+    jobs[job_id] = {"status": "queued", "progress": 0.0}
+    threading.Thread(target=run_job, args=(job_id, video_path, layout), daemon=True).start()
+    return jsonify(job_id=job_id)
 
 
-    # Read traffic_data.json
-    if os.path.exists(DATA_FILE):
-
-        try:
-
-            with open(
-                DATA_FILE,
-                "r"
-            ) as file:
-
-                traffic_data = json.load(
-                    file
-                )
-
-        except Exception as error:
-
-            print(
-                "Error reading traffic_data.json:",
-                error
-            )
+@app.route("/api/jobs/<job_id>")
+def status(job_id):
+    folder = job_dir(job_id)
+    if job_id in jobs:
+        return jsonify(jobs[job_id])
+    if os.path.exists(os.path.join(folder, "timeline.json")):
+        return jsonify(status="done", progress=1.0)
+    abort(404)
 
 
-    # Add system/module status
-    traffic_data["system"] = "TraffiSense"
-
-    traffic_data["vehicle_detection"] = "Working"
-
-    traffic_data["deep_sort_tracking"] = "Working"
-
-    traffic_data["emergency_detection"] = "Working"
-
-    traffic_data["lane_density"] = "Pending"
-
-    traffic_data["adaptive_signal"] = "Pending"
-
-    traffic_data["emergency_priority"] = "Pending"
+@app.route("/api/jobs/<job_id>/timeline")
+def timeline(job_id):
+    path = os.path.join(job_dir(job_id), "timeline.json")
+    if not os.path.exists(path):
+        abort(404)
+    with open(path) as f:
+        return jsonify(json.load(f))
 
 
-    return jsonify(
-        traffic_data
-    )
+@app.route("/jobs/<job_id>/video")
+def video(job_id):
+    return send_from_directory(job_dir(job_id), "annotated.mp4", mimetype="video/mp4", conditional=True)
 
 
-# =========================================================
-# RUN FLASK
-# =========================================================
+@app.route("/api/latest")
+def latest():
+    done = [
+        (os.path.getmtime(os.path.join(JOBS_DIR, d, "timeline.json")), d)
+        for d in os.listdir(JOBS_DIR)
+        if JOB_ID_RE.match(d) and os.path.exists(os.path.join(JOBS_DIR, d, "timeline.json"))
+    ]
+    return jsonify(job_id=max(done)[1] if done else None)
+
 
 if __name__ == "__main__":
-
-    app.run(
-        debug=True
-    )
+    app.run(debug=False, threaded=True)
